@@ -1,97 +1,67 @@
-let audioContext: AudioContext | null = null
-
-function context(): AudioContext {
-  if (!audioContext) {
-    const Ctx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext?: typeof AudioContext })
-        .webkitAudioContext
-    if (!Ctx) throw new Error("no audio")
-    audioContext = new Ctx()
-  }
-  if (audioContext.state === "suspended") {
-    void audioContext.resume()
-  }
-  return audioContext
+type Tone = {
+  osc: OscillatorType
+  from: number
+  to: number
+  gain: number
+  attack: number
+  release: number
+  delay: number
 }
 
-function tone(
-  audio: AudioContext,
-  frequency: number,
-  when: number,
-  duration: number,
-  peak: number,
-  type: OscillatorType,
-) {
-  const osc = audio.createOscillator()
-  const gain = audio.createGain()
-  osc.type = type
-  osc.frequency.setValueAtTime(frequency, when)
-  gain.gain.setValueAtTime(0.0001, when)
-  gain.gain.exponentialRampToValueAtTime(peak, when + 0.02)
-  gain.gain.exponentialRampToValueAtTime(0.0001, when + duration)
+function tone(ctx: AudioContext, toneSpec: Tone, destination: AudioNode) {
+  const osc = ctx.createOscillator()
+  const gain = ctx.createGain()
+  const start = ctx.currentTime + toneSpec.delay
+  osc.type = toneSpec.osc
+  osc.frequency.setValueAtTime(toneSpec.from, start)
+  osc.frequency.exponentialRampToValueAtTime(Math.max(40, toneSpec.to), start + toneSpec.release)
+  gain.gain.setValueAtTime(0.0001, start)
+  gain.gain.exponentialRampToValueAtTime(toneSpec.gain, start + toneSpec.attack)
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + toneSpec.release)
   osc.connect(gain)
-  gain.connect(audio.destination)
-  osc.start(when)
-  osc.stop(when + duration + 0.05)
+  gain.connect(destination)
+  osc.start(start)
+  osc.stop(start + toneSpec.release + 0.02)
 }
 
-function woodBlock(audio: AudioContext, when: number) {
-  const duration = 0.09
-  const length = Math.max(1, Math.floor(audio.sampleRate * duration))
-  const buffer = audio.createBuffer(1, length, audio.sampleRate)
-  const data = buffer.getChannelData(0)
-  for (let index = 0; index < data.length; index += 1) {
-    const decay = Math.exp(-index / (audio.sampleRate * 0.012))
-    data[index] = (Math.random() * 2 - 1) * decay
+export function createSfx() {
+  let ctx: AudioContext | null = null
+
+  const context = () => {
+    if (!ctx) {
+      const AudioCtx = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+      if (!AudioCtx) return null
+      ctx = new AudioCtx()
+    }
+    if (ctx.state === 'suspended') {
+      void ctx.resume()
+    }
+    return ctx
   }
-  const source = audio.createBufferSource()
-  source.buffer = buffer
-  const filter = audio.createBiquadFilter()
-  filter.type = "bandpass"
-  filter.frequency.setValueAtTime(240 + Math.random() * 80, when)
-  filter.Q.setValueAtTime(4, when)
-  const gain = audio.createGain()
-  gain.gain.setValueAtTime(0.0001, when)
-  gain.gain.exponentialRampToValueAtTime(0.16, when + 0.008)
-  gain.gain.exponentialRampToValueAtTime(0.0001, when + duration)
-  source.connect(filter)
-  filter.connect(gain)
-  gain.connect(audio.destination)
-  source.start(when)
-  source.stop(when + duration)
-}
 
-export function playStickClicks() {
-  const audio = context()
-  const now = audio.currentTime
-  for (let index = 0; index < 5; index += 1) {
-    woodBlock(audio, now + index * 0.13)
-  }
-}
-
-export function playTempleBell(at = 0) {
-  const audio = context()
-  const now = audio.currentTime + at
-  const partials = [196, 293.7, 392, 587.3]
-  partials.forEach((frequency, index) => {
-    tone(audio, frequency, now, 2.4 + index * 0.25, 0.05 / (index + 1), "sine")
-  })
-}
-
-export function playRitual() {
-  try {
-    playStickClicks()
-    playTempleBell(1.15)
-  } catch {
-    /* sound is optional and stays silent if the browser blocks it */
-  }
-}
-
-export function playSoftBell() {
-  try {
-    playTempleBell()
-  } catch {
-    /* ignore */
+  return {
+    playOpen() {
+      const audio = context()
+      if (!audio) return
+      try {
+        const master = audio.createGain()
+        master.gain.value = 0.7
+        master.connect(audio.destination)
+        tone(audio, { osc: 'sine', from: 180, to: 540, gain: 0.08, attack: 0.015, release: 0.18, delay: 0 }, master)
+        tone(audio, { osc: 'triangle', from: 660, to: 640, gain: 0.045, attack: 0.02, release: 0.42, delay: 0.08 }, master)
+        tone(audio, { osc: 'sine', from: 990, to: 880, gain: 0.03, attack: 0.02, release: 0.5, delay: 0.16 }, master)
+      } catch {
+        // Autoplay or a missing audio device should never block unboxing.
+      }
+    },
+    playToggle() {
+      const audio = context()
+      if (!audio) return
+      try {
+        tone(audio, { osc: 'sine', from: 520, to: 760, gain: 0.04, attack: 0.01, release: 0.16, delay: 0 }, audio.destination)
+      } catch {
+        // Ignore toggle chimes the browser refuses to play.
+      }
+    },
   }
 }

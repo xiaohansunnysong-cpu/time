@@ -1,0 +1,19 @@
+{
+  "name": "时间盲盒",
+  "short_name": "时间盲盒",
+  "description": "让生活跳出原有的轨迹，带来一点 surprise。选一个身边的人，立刻拆开一只轻巧的盲盒。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "lang": "zh-CN",
+  "background_color": "#0c1730",
+  "theme_color": "#0c1730",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
