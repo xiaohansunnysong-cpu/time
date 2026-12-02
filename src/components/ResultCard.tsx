@@ -15,6 +15,7 @@ type Props = {
   onRedraw: () => void
   onCopy: () => void
   onSelectTheme: (theme: ThemeId) => void
+  onOpenWishes: () => void
 }
 
 export function ResultCard({
@@ -29,6 +30,7 @@ export function ResultCard({
   onRedraw,
   onCopy,
   onSelectTheme,
+  onOpenWishes,
 }: Props) {
   const theme = THEMES[activity.theme]
   const [draft, setDraft] = useState(note)
@@ -47,6 +49,11 @@ export function ResultCard({
       </p>
       <h2>{activity.title}</h2>
       <p className="task">{activity.task}</p>
+      {activity.task.includes('心愿墙') ? (
+        <button type="button" className="btn" onClick={onOpenWishes}>
+          去心愿墙
+        </button>
+      ) : null}
       <div className="twist">
         <span>彩蛋玩法</span>
         <p>{activity.twist}</p>

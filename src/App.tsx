@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Ambient } from './components/Ambient'
 import { BlindBox } from './components/BlindBox'
 import { CollectionDrawer } from './components/CollectionDrawer'
+import { WishDrawer } from './components/WishDrawer'
 import { ResultCard } from './components/ResultCard'
 import { ThemeMark } from './components/ThemeMark'
 import { ThemeSwitcher } from './components/ThemeSwitcher'
@@ -38,6 +39,7 @@ export default function App() {
   const [reshuffled, setReshuffled] = useState(false)
   const [savedId, setSavedId] = useState<string | null>(null)
   const [albumOpen, setAlbumOpen] = useState(false)
+  const [wishOpen, setWishOpen] = useState(false)
   const [copyHint, setCopyHint] = useState('')
   const busy = useRef(false)
   const timer = useRef<number | null>(null)
@@ -194,6 +196,9 @@ export default function App() {
             >
               {state.sound ? <SoundOnIcon /> : <SoundOffIcon />}
             </button>
+            <button type="button" className="album-btn" data-testid="open-wishes" onClick={() => setWishOpen(true)}>
+              心愿墙
+            </button>
             <button
               type="button"
               className="album-btn"
@@ -228,6 +233,7 @@ export default function App() {
               onRedraw={unbox}
               onCopy={() => void copyCurrent()}
               onSelectTheme={selectTheme}
+              onOpenWishes={() => setWishOpen(true)}
             />
           ) : (
             <BlindBox theme={theme} phase={phase === 'opening' ? 'opening' : 'sealed'} reduced={reduced} onOpen={unbox} />
@@ -238,6 +244,7 @@ export default function App() {
           </p>
         </main>
       </div>
+      <WishDrawer open={wishOpen} onClose={() => setWishOpen(false)} />
       <CollectionDrawer
         open={albumOpen}
         entries={state.collection}

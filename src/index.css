@@ -708,6 +708,58 @@ textarea {
 .filters button { flex: none; min-height: 36px; border-radius: 999px; padding: 0 12px; }
 .filters button.is-active { background: var(--chip); border-color: var(--accent); }
 .drawer-body { overflow: auto; padding-top: 16px; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+.wish-body { display: flex; flex-direction: column; gap: 14px; }
+.wish-hint, .wish-empty { color: var(--muted); font-size: 14px; line-height: 1.6; }
+.wish-form { display: flex; flex-direction: column; gap: 10px; }
+.wish-form input, .wish-form textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+  color: var(--text);
+  padding: 10px 12px;
+  font: inherit;
+}
+.wish-grove {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-left: 10px;
+  padding-left: 14px;
+  border-left: 3px solid #6b2a24;
+}
+.wish-ribbon {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 14px 18px;
+  color: #f8e7cf;
+  background: linear-gradient(180deg, #9a2433, #6d1522 70%, #4c0e16);
+  clip-path: polygon(0 0, 100% 0, 100% 88%, 50% 100%, 0 88%);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.28);
+}
+.wish-ribbon::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: 18px;
+  width: 2px;
+  height: 14px;
+  background: #e07a6a;
+}
+.wish-ribbon.is-done {
+  color: #3a2614;
+  background: linear-gradient(180deg, #f8e7b0, #e0b45a 55%, #c8963e);
+  box-shadow: 0 0 28px rgba(232, 196, 110, 0.55), 0 12px 24px rgba(0, 0, 0, 0.22);
+}
+.wish-ribbon.is-done::before { background: #e7c56a; }
+.wish-meta { font-size: 12px; letter-spacing: 0.08em; opacity: 0.82; }
+.wish-text { font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", serif; font-size: 18px; line-height: 1.45; }
+.wish-thanks, .wish-helps { font-size: 14px; line-height: 1.55; }
+.wish-helps { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 8px 0 0; list-style: none; border-top: 1px solid currentColor; opacity: 0.92; }
+.wish-actions { display: flex; gap: 12px; }
+.wish-ribbon .text-btn, .wish-ribbon .btn { color: inherit; }
 .album-group { margin-bottom: 18px; }
 .album-group h3 {
   display: flex;
